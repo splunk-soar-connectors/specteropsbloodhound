@@ -49,7 +49,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
         return RetVal(
             action_result.set_status(
-                action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Empty response and no information in the header"
+                ),
                 None,
             )
         )
@@ -69,7 +71,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"),
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
                 None,
             )
 
@@ -122,7 +126,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             )
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"),
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
                 None,
             )
 
@@ -173,34 +179,50 @@ class SpecteropsbloodhoundConnector(BaseConnector):
 
     def _fetch_finding_details_by_pages(self, domain_id, finding_type, skip, limit, action_result):
         # Using the finding_type directly as it's a string now
-        self.debug_print(f"Fetching findings for domain id {domain_id} and type {finding_type} for current page")
+        self.debug_print(
+            f"Fetching findings for domain id {domain_id} and type {finding_type} for current page"
+        )
         self.debug_print(f"Fetch {limit} finding by skipping {skip} findings")
-        findings_endpoint = f"/api/v2/domains/{domain_id}/details?finding={finding_type}&skip={skip}&limit={limit}"
+        findings_endpoint = (
+            f"/api/v2/domains/{domain_id}/details?finding={finding_type}&skip={skip}&limit={limit}"
+        )
         details_result = ActionResult(dict())
         ret_val, details_response = self._request("GET", findings_endpoint, details_result)
         if phantom.is_fail(ret_val):
-            self.save_progress(f"Failed to fetch findings for Finding Type: {finding_type} in Domain ID: {domain_id}")
+            self.save_progress(
+                f"Failed to fetch findings for Finding Type: {finding_type} in Domain ID: {domain_id}"
+            )
             return phantom.APP_ERROR, {}
         return ret_val, details_response or {}
 
     def _fetch_all_findings_information(self, domain_id, finding_type, action_result):
-        self.save_progress(f"Fetching ALL the findings for domain id {domain_id} and type {finding_type}")
+        self.save_progress(
+            f"Fetching ALL the findings for domain id {domain_id} and type {finding_type}"
+        )
         all_findings_for_type = []
         skip = 0
         limit = 10
         while True:
-            ret_val, details_response = self._fetch_finding_details_by_pages(domain_id, finding_type, skip, limit, action_result)
+            ret_val, details_response = self._fetch_finding_details_by_pages(
+                domain_id, finding_type, skip, limit, action_result
+            )
             if phantom.is_fail(ret_val):
-                self.save_progress(f"Failed to fetch findings for Finding Type: {finding_type} in Domain ID: {domain_id}")
+                self.save_progress(
+                    f"Failed to fetch findings for Finding Type: {finding_type} in Domain ID: {domain_id}"
+                )
                 return all_findings_for_type
             data = details_response.get("data", [])
             if len(data) == 0:
                 break
             all_findings_for_type.extend(data)
             skip = skip + len(data)
-            self.debug_print(f"Fetched {details_response.get('count', len(data))} findings in this page")
+            self.debug_print(
+                f"Fetched {details_response.get('count', len(data))} findings in this page"
+            )
 
-        self.save_progress(f"Successfully fetched total {len(all_findings_for_type)} findings for domain id {domain_id} and type {finding_type}")
+        self.save_progress(
+            f"Successfully fetched total {len(all_findings_for_type)} findings for domain id {domain_id} and type {finding_type}"
+        )
         return all_findings_for_type
 
     def _get_cef_type(self, field_name):
@@ -262,18 +284,26 @@ class SpecteropsbloodhoundConnector(BaseConnector):
 
     def _create_principle_artifact_details(self, finding):
         self.debug_print("Creating the artifact details")
-        return self._build_principal_artifact(finding, "PrincipalKind", "Principal", "Props", "Principal")
+        return self._build_principal_artifact(
+            finding, "PrincipalKind", "Principal", "Props", "Principal"
+        )
 
     def _create_to_principle_artifact_details(self, finding):
         self.debug_print("Creating the artifact details for ToPrincipal")
-        return self._build_principal_artifact(finding, "ToPrincipalKind", "ToPrincipal", "ToPrincipalProps", "ToPrincipal")
+        return self._build_principal_artifact(
+            finding, "ToPrincipalKind", "ToPrincipal", "ToPrincipalProps", "ToPrincipal"
+        )
 
     def _create_from_principle_artifact_details(self, finding):
         self.debug_print("Creating the artifact details for From Principal")
-        return self._build_principal_artifact(finding, "FromPrincipalKind", "FromPrincipal", "FromPrincipalProps", "FromPrincipal")
+        return self._build_principal_artifact(
+            finding, "FromPrincipalKind", "FromPrincipal", "FromPrincipalProps", "FromPrincipal"
+        )
 
     def _get_artifacts_dict_for_finding(self, finding):
-        self.debug_print(f"Building finding artifacts for the Finding type {finding.get('Finding')}")
+        self.debug_print(
+            f"Building finding artifacts for the Finding type {finding.get('Finding')}"
+        )
         artifacts = [
             self._create_principle_artifact_details(finding),
             self._create_from_principle_artifact_details(finding),
@@ -318,7 +348,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         ret_val, path_title = self._request("GET", endpoint, title_result)
 
         if phantom.is_fail(ret_val) or path_title is None:
-            self.debug_print(f"Finding title unavailable for path_id: {path_id}, defaulting to empty string")
+            self.debug_print(
+                f"Finding title unavailable for path_id: {path_id}, defaulting to empty string"
+            )
             self.save_progress(f"Finding title not available for {path_id}, using empty title")
             self._title_cache[path_id] = ""
             return ""
@@ -380,7 +412,8 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             update_json = container.copy()
             del update_json["artifacts"]
             url = f"{self.get_phantom_base_url()}rest/container/{existing_container_id}"
-            r = requests.post(url, json=update_json, verify=False, timeout=DEFAULT_REQUEST_TIMEOUT)  # nosemgrep
+            # nosemgrep: python.requests.security.disabled-cert-validation.disabled-cert-validation
+            r = requests.post(url, json=update_json, verify=False, timeout=DEFAULT_REQUEST_TIMEOUT)
             resp_json = r.json()
 
             for artifact in container["artifacts"]:
@@ -406,8 +439,12 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             self.save_progress(f"Skipping finding {finding_id}; failed to build container")
             return False
 
-        container["artifacts"] = [artifact for artifact in container.get("artifacts") or [] if artifact]
-        existing_container_id = self._does_container_exist_for_finding(container["source_data_identifier"])
+        container["artifacts"] = [
+            artifact for artifact in container.get("artifacts") or [] if artifact
+        ]
+        existing_container_id = self._does_container_exist_for_finding(
+            container["source_data_identifier"]
+        )
         is_new_container_created = False
         try:
             if not existing_container_id:
@@ -415,7 +452,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
                 success = self.save_container(container)
                 is_new_container_created = True
             else:
-                success = self._update_container_for_attack_finding(existing_container_id, container)
+                success = self._update_container_for_attack_finding(
+                    existing_container_id, container
+                )
                 is_new_container_created = False
         except Exception as e:
             self.debug_print(f"Skipping finding {finding_id}; failed to save container: {e}")
@@ -441,7 +480,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             return None
 
         if resp_json.get("count", 0) <= 0:
-            self.debug_print(f"No artifact matched the source_data_identifier {source_data_identifier} and container id {container_id}")
+            self.debug_print(
+                f"No artifact matched the source_data_identifier {source_data_identifier} and container id {container_id}"
+            )
             return None
 
         try:
@@ -504,22 +545,34 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             # Find path findings for each type in the domain
             for finding_type in types:
                 # Using the finding_type directly as it's a string now
-                all_findings_for_type = self._fetch_all_findings_information(domain_id, finding_type, action_result) or []
+                all_findings_for_type = (
+                    self._fetch_all_findings_information(domain_id, finding_type, action_result)
+                    or []
+                )
 
                 for single_finding in all_findings_for_type:
-                    single_finding["severity"] = self._get_finding_severity(single_finding, finding_type)
+                    single_finding["severity"] = self._get_finding_severity(
+                        single_finding, finding_type
+                    )
 
-                    is_new_container_created = self._ingest_finding(single_finding, domain_name, action_result)
+                    is_new_container_created = self._ingest_finding(
+                        single_finding, domain_name, action_result
+                    )
                     if is_new_container_created:
                         container_count += 1
                     else:
                         repeated_container_count += 1
                     # Check if the max container limit is reached
-                    max_limit_reached = (max_container_limit is not None and container_count >= max_container_limit) or (
+                    max_limit_reached = (
+                        max_container_limit is not None and container_count >= max_container_limit
+                    ) or (
                         max_artifact_limit is not None and self.num_artifacts >= max_artifact_limit
                     )
                     if max_limit_reached:
-                        if max_artifact_limit is not None and self.num_artifacts > max_artifact_limit:
+                        if (
+                            max_artifact_limit is not None
+                            and self.num_artifacts > max_artifact_limit
+                        ):
                             self.save_progress(
                                 f"{self.num_artifacts - max_artifact_limit} extra artifacts is created to maintain correct container details"
                             )
@@ -529,7 +582,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             if max_limit_reached:
                 break
 
-        self.save_progress(f"Finished poll by fetching {container_count} attack paths from {len(domains)} available domains")
+        self.save_progress(
+            f"Finished poll by fetching {container_count} attack paths from {len(domains)} available domains"
+        )
         if repeated_container_count > 0:
             self.save_progress(f"{repeated_container_count} number of findings were repeated")
         return action_result.set_status(
@@ -624,7 +679,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
                 else:
                     descendent_count += secondary_response["count"]
             else:
-                action_result.append_to_message(f"Failed to fetch data for related type: {rel_type}")
+                action_result.append_to_message(
+                    f"Failed to fetch data for related type: {rel_type}"
+                )
 
         data = primary_response.setdefault("data", {})
         if not isinstance(data, dict):
@@ -642,12 +699,12 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         action_result,
     ):
         """Update the primary response with data from related types."""
-        api_path = (
-            f"/api/v2/azure/{self._get_azure_type_path(obj_type)}?object_id={object_id}&related_entity_type={related_type}&skip=0&limit=128"
-        )
+        api_path = f"/api/v2/azure/{self._get_azure_type_path(obj_type)}?object_id={object_id}&related_entity_type={related_type}&skip=0&limit=128"
         secondary_response = self._call_api(api_path, action_result)
         if not secondary_response or "count" not in secondary_response:
-            action_result.append_to_message(f"Failed to fetch data for related type: {related_type}")
+            action_result.append_to_message(
+                f"Failed to fetch data for related type: {related_type}"
+            )
             return
 
         count_value = secondary_response["count"]
@@ -684,7 +741,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
 
     def _is_http_not_found(self, action_result):
         """Return True when a failed request was an HTTP 404."""
-        return self._http_status_code(action_result) == 404 or "Status Code: 404" in (action_result.get_message() or "")
+        return self._http_status_code(action_result) == 404 or "Status Code: 404" in (
+            action_result.get_message() or ""
+        )
 
     def _call_api(self, path, action_result):
         """Utility function to make an API call.
@@ -767,7 +826,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         self._token_key = config.get("token_key")
         self._token_id = config.get("token_id")
         self._start_date = config.get("historical_poll_time_range")
-        self._end_date = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        self._end_date = (
+            datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        )
 
         return phantom.APP_SUCCESS
 
