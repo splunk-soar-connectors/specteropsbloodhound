@@ -24,7 +24,7 @@ import requests
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from specteropsbloodhound_consts import *
+import specteropsbloodhound_consts as consts
 
 
 class RetVal(tuple):
@@ -385,7 +385,7 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         existing_container_id = False
 
         try:
-            r = requests.get(url, verify=False, timeout=DEFAULT_REQUEST_TIMEOUT)  # nosemgrep
+            r = requests.get(url, verify=False, timeout=consts.DEFAULT_REQUEST_TIMEOUT)  # nosemgrep
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
@@ -413,7 +413,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             del update_json["artifacts"]
             url = f"{self.get_phantom_base_url()}rest/container/{existing_container_id}"
             # nosemgrep: python.requests.security.disabled-cert-validation.disabled-cert-validation
-            r = requests.post(url, json=update_json, verify=False, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.post(
+                url, json=update_json, verify=False, timeout=consts.DEFAULT_REQUEST_TIMEOUT
+            )
             resp_json = r.json()
 
             for artifact in container["artifacts"]:
@@ -631,9 +633,9 @@ class SpecteropsbloodhoundConnector(BaseConnector):
 
     def _fetch_primary_response(self, object_id, obj_type, action_result):
         """Fetch the primary response based on the object type."""
-        if obj_type in DIRECTORY_TYPES:
+        if obj_type in consts.DIRECTORY_TYPES:
             api_path = f"/api/v2/{obj_type.lower()}s/{object_id}"
-        elif obj_type in AZURE_TYPES:
+        elif obj_type in consts.AZURE_TYPES:
             api_path = f"/api/v2/azure/{self._get_azure_type_path(obj_type)}?object_id={object_id}&counts=false"
         else:
             api_path = f"/api/v2/base/{object_id}"
@@ -653,7 +655,7 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         if obj_type == "AZTenant":
             self._process_az_tenant(object_id, primary_response, action_result)
         else:
-            related_types = AZURE_RELATED_TYPES.get(obj_type, {})
+            related_types = consts.AZURE_RELATED_TYPES.get(obj_type, {})
             for related_type, mapping_key in related_types.items():
                 self._update_primary_response(
                     primary_response,
@@ -669,7 +671,7 @@ class SpecteropsbloodhoundConnector(BaseConnector):
         descendent_count = 0
         inbound_control_count = 0
 
-        for rel_type in AZ_TENANT_RELATED_TYPES:
+        for rel_type in consts.AZ_TENANT_RELATED_TYPES:
             api_path = f"/api/v2/azure/tenants?object_id={object_id}&related_entity_type={rel_type}&skip=0&limit=128"
             secondary_response = self._call_api(api_path, action_result)
 
