@@ -1,4 +1,4 @@
-# File: specteropsbloodhound_consts.py
+# This source file is specteropsbloodhound_consts.py.
 #
 # Copyright (c) SpecterOps, 2026
 #
@@ -412,7 +412,7 @@ class SpecteropsbloodhoundConnector(BaseConnector):
             update_json = container.copy()
             del update_json["artifacts"]
             url = f"{self.get_phantom_base_url()}rest/container/{existing_container_id}"
-            # nosemgrep: python.requests.security.disabled-cert-validation.disabled-cert-validation
+            # nosemgrep: python.requests.security.disabled-cert-validation.disabled-cert-validation  # noqa: ERA001
             r = requests.post(
                 url, json=update_json, verify=False, timeout=consts.DEFAULT_REQUEST_TIMEOUT
             )
